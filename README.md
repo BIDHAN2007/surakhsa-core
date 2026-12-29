@@ -1,588 +1,127 @@
-# 🚀 AmpleCare - AI-Powered Healthcare Emergency Monitoring Platform
-
-An intelligent, real-time health monitoring system designed for elderly people, heart patients, and individuals living alone. Features wearable integration, live fall detection, GPS tracking, and instant emergency alerts.
-
-## 🎯 Project Overview
-
-**AmpleCare** is a full-stack healthcare solution that connects:
-- Smart wearable healthcare band with advanced sensors
-- Real-time web dashboard for guardians
-- Mobile tracking system
-- Emergency alert automation
-- Hospital & ambulance integration
-
-### Key Features
-
-✅ **Real-time Monitoring**
-- Heart rate monitoring
-- SpO₂ oxygen level tracking
-- Fall detection (MPU6050 gyroscope)
-- Body temperature monitoring
-- Movement activity tracking
-
-✅ **Emergency Detection**
-- Sudden fall alerts with automatic location sharing
-- Abnormal vital sign detection
-- Inactivity alerts (no movement for 10+ seconds)
-- Instant SMS/push notifications to guardians
-
-✅ **Live Location Tracking**
-- Google Maps integration
-- Real-time GPS tracking
-- Nearby hospital alerts
-- Ambulance route visualization
-
-✅ **Guardian Dashboard**
-- Live health vitals display
-- Patient emergency history
-- Medical reports & PDF exports
-- Multiple patient management
-
-✅ **Advanced Security**
-- OTP-based authentication
-- JWT session management
-- Encrypted data transmission
-- HIPAA-compliant database
-
-## 📋 Tech Stack
-
-### Frontend
-- **React.js 18.x** - UI framework
-- **Next.js** - Server-side rendering (optional)
-- **Tailwind CSS** - Styling
-- **Framer Motion** - Animations
-- **React Router** - Navigation
-- **Axios** - HTTP client
-- **React Hot Toast** - Notifications
-
-### Backend
-- **Node.js + Express.js** - Server
-- **Firebase** - Real-time database & Auth
-- **MongoDB** - Data persistence
-- **Firebase Cloud Messaging** - Push notifications
-- **Twilio** - SMS notifications
-- **JWT** - Authentication
-
-### IoT & Sensors
-- **ESP32** - Microcontroller
-- **MPU6050** - Gyroscope & Accelerometer
-- **MAX30102** - Heart rate & SpO₂ sensor
-- **NEO-6M** - GPS module
-
-## 🛠️ Installation & Setup
-
-### Prerequisites
-```bash
-- Node.js v18+ (https://nodejs.org)
-- npm or yarn
-- Firebase Account (https://firebase.google.com)
-- Twilio Account (https://www.twilio.com) - for SMS
-- MongoDB Atlas (https://www.mongodb.com/cloud/atlas) - optional
-```
-
-### Backend Setup
-
-1. **Clone the repository**
-```bash
-git clone https://github.com/your-username/amplecare.git
-cd amplecare
-```
-
-2. **Install backend dependencies**
-```bash
-npm install
-```
-
-3. **Configure environment variables**
-Create a `.env` file in the root directory:
-
-```env
-# Firebase Configuration
-FIREBASE_API_KEY=your_firebase_api_key
-FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-FIREBASE_PROJECT_ID=your_project_id
-FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-FIREBASE_APP_ID=your_app_id
-
-# MongoDB (Optional)
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/amplecare
-
-# JWT Secret
-JWT_SECRET=your_super_secret_jwt_key_here_make_it_very_strong
-
-# Twilio SMS Configuration
-TWILIO_ACCOUNT_SID=your_twilio_account_sid
-TWILIO_AUTH_TOKEN=your_twilio_auth_token
-TWILIO_PHONE_NUMBER=+1234567890
-
-# Server Configuration
-PORT=5000
-NODE_ENV=development
-
-# Email Configuration (Optional)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_app_password
-```
-
-4. **Get Firebase Service Account Key**
-- Go to Firebase Console → Project Settings → Service Accounts
-- Download JSON key file
-- Add these details to `.env` file
-
-5. **Start the backend server**
-```bash
-npm run server
-```
-
-Expected output:
-```
-🚀 AmpleCare Server running on http://localhost:5000
-📊 API Health: http://localhost:5000/api/health
-```
-
-### Frontend Setup
-
-1. **Navigate to frontend directory**
-```bash
-cd frontend
-npm install
-```
-
-2. **Create `.env.local` file**
-```env
-REACT_APP_API_URL=http://localhost:5000/api
-```
-
-3. **Start the development server**
-```bash
-npm start
-```
-
-The application will open at `http://localhost:3000`
-
-### Running Both Servers Simultaneously
-
-From the root directory:
-```bash
-npm run dev
-```
-
-This starts both backend (port 5000) and frontend (port 3000) concurrently.
-
-## 📱 Login Credentials
-
-For testing, you can use the OTP-based authentication:
-
-1. **Phone Number Login**
-   - Enter any phone number (format: +91 XXXXX XXXXX)
-   - OTP will be displayed in the toast notification (demo only)
-   - Default OTP pattern: 6-digit number
-   - On production, Twilio will send real SMS
-
-2. **Email + Password Login**
-   - Create an account via the registration page
-   - Use credentials to log in
-
-## 🔐 Authentication Flow
-
-### OTP-Based Login (Recommended)
-```
-1. User enters phone number
-   ↓
-2. Backend generates 6-digit OTP
-   ↓
-3. OTP sent via Twilio SMS
-   ↓
-4. User enters OTP
-   ↓
-5. JWT token generated
-   ↓
-6. User logged in & redirected to dashboard
-```
-
-### Email + Password Login
-```
-1. User enters email & password
-   ↓
-2. Credentials verified against database
-   ↓
-3. JWT token generated
-   ↓
-4. User logged in & redirected to dashboard
-```
-
-## 📊 API Endpoints
-
-### Authentication
-
-#### Send OTP
-```
-POST /api/auth/send-otp
-Content-Type: application/json
-
-{
-  "phoneNumber": "+91 9876543210"
-}
-
-Response:
-{
-  "success": true,
-  "message": "OTP sent successfully",
-  "otp": "123456" // Demo only
-}
-```
-
-#### Verify OTP
-```
-POST /api/auth/verify-otp
-Content-Type: application/json
-
-{
-  "phoneNumber": "+91 9876543210",
-  "otp": "123456"
-}
-
-Response:
-{
-  "success": true,
-  "message": "Login successful",
-  "token": "eyJhbGciOiJIUzI1NiIs...",
-  "guardianId": "abc123",
-  "phoneNumber": "+91 9876543210"
-}
-```
-
-#### Register Guardian
-```
-POST /api/auth/register
-Content-Type: application/json
-
-{
-  "fullName": "John Doe",
-  "phoneNumber": "+91 9876543210",
-  "email": "john@example.com",
-  "password": "securepassword",
-  "dateOfBirth": "1990-01-15",
-  "address": "123 Main St, City"
-}
-
-Response:
-{
-  "success": true,
-  "message": "Registration successful",
-  "guardianId": "abc123"
-}
-```
-
-#### Email + Password Login
-```
-POST /api/auth/login
-Content-Type: application/json
-
-{
-  "email": "john@example.com",
-  "password": "securepassword"
-}
-
-Response:
-{
-  "success": true,
-  "token": "eyJhbGciOiJIUzI1NiIs...",
-  "guardianId": "abc123"
-}
-```
-
-#### Get Guardian Profile
-```
-GET /api/auth/profile
-Headers:
-  x-guardian-id: abc123
-
-Response:
-{
-  "success": true,
-  "data": {
-    "id": "abc123",
-    "fullName": "John Doe",
-    "phoneNumber": "+91 9876543210",
-    "email": "john@example.com",
-    "verified": true,
-    "createdAt": "2024-01-15T10:30:00Z"
-  }
-}
-```
-
-## 🗄️ Database Schema
-
-### Guardians Collection
-```javascript
-{
-  id: "auto-generated",
-  fullName: String,
-  phoneNumber: String,
-  email: String,
-  password: String,
-  dateOfBirth: Date,
-  address: String,
-  createdAt: Date,
-  verified: Boolean,
-  patients: [patientIds],
-  emergencyContacts: [
-    {
-      name: String,
-      relation: String,
-      phone: String
-    }
-  ]
-}
-```
-
-### Patients Collection
-```javascript
-{
-  id: "auto-generated",
-  name: String,
-  dateOfBirth: Date,
-  age: Number,
-  phoneNumber: String,
-  email: String,
-  bloodGroup: String,
-  diseases: [String],
-  medications: [String],
-  address: String,
-  guardianId: String,
-  wearableDeviceId: String,
-  emergencyHistory: [emergencyIds],
-  createdAt: Date,
-  lastUpdated: Date
-}
-```
-
-### Real-time Vitals Collection
-```javascript
-{
-  patientId: String,
-  heartRate: Number,
-  spO2: Number,
-  temperature: Number,
-  bodyMovement: Boolean,
-  timestamp: Date,
-  fallDetected: Boolean,
-  location: {
-    latitude: Number,
-    longitude: Number
-  }
-}
-```
-
-### Emergency Alerts Collection
-```javascript
-{
-  id: "auto-generated",
-  patientId: String,
-  guardianId: String,
-  alertType: "fall" | "abnormal_vitals" | "inactivity" | "manual",
-  severity: "low" | "medium" | "high" | "critical",
-  status: "active" | "responded" | "resolved",
-  location: {
-    latitude: Number,
-    longitude: Number,
-    address: String
-  },
-  vitalSigns: {
-    heartRate: Number,
-    spO2: Number,
-    temperature: Number
-  },
-  nearbyHospitals: [hospitalIds],
-  ambulanceRequested: Boolean,
-  notificationSent: Boolean,
-  createdAt: Date,
-  resolvedAt: Date
-}
-```
-
-## 🚀 Deployment
-
-### Backend Deployment (Heroku)
-
-1. **Create Heroku app**
-```bash
-heroku create amplecare-backend
-```
-
-2. **Add environment variables**
-```bash
-heroku config:set FIREBASE_API_KEY=xxx -a amplecare-backend
-heroku config:set TWILIO_ACCOUNT_SID=xxx -a amplecare-backend
-# Add other variables similarly
-```
-
-3. **Deploy**
-```bash
-git push heroku main
-```
-
-### Frontend Deployment (Vercel)
-
-1. **Install Vercel CLI**
-```bash
-npm i -g vercel
-```
-
-2. **Deploy**
-```bash
-cd frontend
-vercel
-```
-
-3. **Configure environment**
-```
-REACT_APP_API_URL=https://amplecare-backend.herokuapp.com/api
-```
-
-## 🧪 Testing
-
-### Test OTP Authentication
-1. Open `http://localhost:3000`
-2. Enter phone number: `+91 9876543210`
-3. Click "Send OTP"
-4. Copy OTP from toast notification
-5. Enter OTP and verify
-6. Should redirect to dashboard
-
-### API Testing with cURL
-
-```bash
-# Health check
-curl http://localhost:5000/api/health
-
-# Send OTP
-curl -X POST http://localhost:5000/api/auth/send-otp \
-  -H "Content-Type: application/json" \
-  -d '{"phoneNumber": "+91 9876543210"}'
-
-# Verify OTP
-curl -X POST http://localhost:5000/api/auth/verify-otp \
-  -H "Content-Type: application/json" \
-  -d '{"phoneNumber": "+91 9876543210", "otp": "123456"}'
-```
-
-## 📸 Project Structure
-
-```
-amplecare/
-├── server.js                  # Main Express server
-├── auth-routes.js            # Authentication endpoints
-├── otp-service.js            # OTP generation & verification
-├── firebase-config.js        # Firebase initialization
-├── package.json              # Backend dependencies
-├── .env                       # Environment variables
-│
-├── frontend/                  # React frontend
-│   ├── public/
-│   │   └── index.html
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── ParticleBackground.jsx
-│   │   │   └── ...
-│   │   ├── pages/
-│   │   │   ├── LoginPage.jsx
-│   │   │   ├── RegisterPage.jsx
-│   │   │   ├── Dashboard.jsx
-│   │   │   └── ...
-│   │   ├── styles/
-│   │   │   ├── globals.css
-│   │   │   ├── login.css
-│   │   │   ├── particles.css
-│   │   │   └── ...
-│   │   ├── App.js
-│   │   └── index.js
-│   ├── package.json
-│   └── .env.local
-│
-└── README.md
-```
-
-## 🛡️ Security Best Practices
-
-✅ **Implemented**
-- JWT token-based authentication
-- OTP verification for phone login
-- CORS protection
-- Environment variable encryption
-- Password hashing (ready for bcrypt)
-
-⚠️ **To Implement**
-- HTTPS/SSL encryption
-- Rate limiting on API endpoints
-- Input validation & sanitization
-- Database encryption at rest
-- Regular security audits
-
-## 🐛 Troubleshooting
-
-### Issue: "Port 5000 already in use"
-```bash
-# Find process using port 5000
-lsof -i :5000
-
-# Kill the process
-kill -9 <PID>
-
-# Or use different port
-PORT=5001 npm run server
-```
-
-### Issue: "Firebase credentials not found"
-- Ensure `.env` file exists in root directory
-- Verify Firebase service account JSON details
-- Check file permissions
-
-### Issue: "Twilio SMS not sending"
-- Verify Twilio credentials in `.env`
-- Check phone number format (should be +country_code format)
-- Ensure Twilio account has SMS budget
-
-### Issue: CORS errors
-- Ensure backend runs on port 5000
-- Check `REACT_APP_API_URL` in frontend `.env.local`
-- Frontend CORS requests must match backend URL
-
-## 📚 Next Steps
-
-1. **Implement Patient Registration Page**
-2. **Build Real-time Dashboard**
-3. **Add Fall Detection Algorithm**
-4. **Integrate Google Maps API**
-5. **Create Emergency Alert System**
-6. **Build Admin Panel**
-7. **Deploy to Production**
-
-## 📞 Support
-
-For issues, questions, or contributions:
-- Create an issue on GitHub
-- Contact: support@amplecare.health
-- Documentation: https://docs.amplecare.health
-
-## 📄 License
-
-This project is licensed under the MIT License - see LICENSE file for details.
-
-## 🙌 Contributing
-
-We welcome contributions! Please:
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
-
----
-
-**Made with ❤️ for hackathon submission**
-**AmpleCare - Smart Technology That Saves Lives**
+# Surakhsa Core
+
+**Smart Healthcare Emergency Monitoring System** (v1.1.0)
+
+A full-stack prototype for real-time patient vital monitoring, multi-sensor fall detection, privacy-first GPS emergency tracking, guardian-patient messaging, and a centralized dispatch view.
+
+> **Disclaimer:** Surakhsa Core is a prototype/hackathon demonstration project. It is **not** a certified medical device and must not be used for clinical diagnosis, treatment, or real emergency response.
+
+## Features
+
+- **Guardian Authentication**
+  - Email + password login (`bcryptjs` password hashing + JWT sessions)
+  - Phone OTP login with constant-time verification, TTL, cooldown, and attempt limits (demo mode shows the 6-digit code on screen; optional Twilio SMS when `SHOW_DEMO_OTP=false`)
+- **Guardian Dashboard (`/dashboard`)**
+  - Protected by JWT bearer authentication
+  - Real patient management CRUD persisted on the server (`/api/patients`)
+  - Live vitals polling for owned devices (`/api/vitals/:deviceId`) with clear **Demo Preview** fallback when no device is actively streaming
+  - Privacy-first GPS map (OpenStreetMap embed unlocked only when an active fall/emergency includes coordinates)
+  - Persistent guardian-patient messaging (`/api/messages`)
+  - Real-time emergency alerts polling (`/api/emergency`) with one-click resolution (`POST /api/emergency/:id/resolve`)
+  - Editable guardian profile persisted via `PUT /api/auth/profile`
+- **Patient Sensor Companion (`/patient`)**
+  - Uses device accelerometer, gyroscope, and orientation sensors for multi-factor fall detection (with explicit iOS/browser permission request)
+  - Manual **SOS Emergency** button for testing without motion sensors
+  - Live sensor monitor toggle, optional camera PPG pulse estimator, manual vitals entry, and periodic sync to `/api/vitals`
+  - Privacy-first GPS: coordinates are attached only during an active emergency
+- **Wearable Band Mode (`/band`)**
+  - Lightweight accelerometer-only fall detection page for wearables/phones
+- **Admin Dispatch Center (`/admin`)**
+  - Protected by server-verified `ADMIN_ACCESS_CODE` (`POST /api/auth/admin-login` returning an admin JWT)
+  - Global view of active/resolved emergencies, online devices, live dispatch map, and alert resolution
+- **Demo Hub (`/demo`)**
+  - Shareable links across laptop & phone plus quick 2-device test instructions
+
+## Tech Stack
+
+- **Backend:** Node.js >= 18, Express 4, JWT (`jsonwebtoken`), `bcryptjs`, optional `twilio`
+- **Persistence:** Atomic JSON file store in `data/` (`store.js`) — no external database required
+- **Frontend:** React 18, React Router 6, Framer Motion, React Icons, React Hot Toast
+- **Testing:** Node built-in test runner (`node --test`)
+
+## Routes
+
+| Route | Purpose |
+|-------|---------|
+| `/` | Guardian login (Email or Phone OTP) |
+| `/register` | Multi-step guardian registration |
+| `/dashboard` | Protected guardian dashboard |
+| `/patient` | Patient phone sensors, vitals sync, and manual SOS |
+| `/band` | Lightweight wearable band fall detector |
+| `/admin` | Admin dispatch center (requires `ADMIN_ACCESS_CODE`) |
+| `/demo` | Shareable demo links & setup guide |
+
+## Quick Start (Local Development)
+
+1. **Install dependencies** (also installs `frontend/` via `postinstall`):
+   ```bash
+   npm install
+   ```
+2. **Configure environment** (optional for local dev; defaults work out of the box):
+   ```bash
+   cp .env.example .env
+   ```
+3. **Start backend + frontend**:
+   ```bash
+   npm run dev
+   ```
+   - Backend API: `http://localhost:5001` (`http://localhost:5001/api/health`)
+   - Frontend: `http://localhost:3000` (proxied to `5001`)
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Run backend (`nodemon`) and React dev server concurrently |
+| `npm run server` | Run backend only with `nodemon` |
+| `npm run client` | Run frontend dev server only |
+| `npm run build` | Build React app into `frontend/build` |
+| `npm start` | Start Express server (`server.js`) |
+| `npm test` | Run backend API integration tests (`tests/api.test.js`) |
+| `npm run lint` | Run ESLint on `frontend/src` with `--max-warnings=0` |
+
+## API Endpoints
+
+### Public / Device Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/health` | Health check and version info |
+| `POST` | `/api/auth/register` | Register a guardian account |
+| `POST` | `/api/auth/login` | Email + password login (returns JWT) |
+| `POST` | `/api/auth/send-otp` | Generate 6-digit phone OTP |
+| `POST` | `/api/auth/verify-otp` | Verify phone OTP (returns JWT) |
+| `POST` | `/api/auth/admin-login` | Verify `ADMIN_ACCESS_CODE` (returns admin JWT) |
+| `POST` | `/api/auth/logout` | Logout acknowledgment |
+| `POST` | `/api/vitals` | Device vitals ingestion (validated bounds) |
+| `POST` | `/api/emergency` | Log a fall or manual SOS emergency |
+
+### Authenticated Endpoints (`Authorization: Bearer <token>`)
+
+| Method | Path | Role | Description |
+|--------|------|------|-------------|
+| `GET` | `/api/auth/profile` | Guardian / Admin | Fetch profile |
+| `PUT` | `/api/auth/profile` | Guardian | Update `fullName`, `dateOfBirth`, `address` |
+| `GET` | `/api/patients` | Guardian | List guardian's registered patients |
+| `POST` | `/api/patients` | Guardian | Register a patient + Device ID |
+| `PUT` | `/api/patients/:id` | Guardian | Update a patient |
+| `DELETE` | `/api/patients/:id` | Guardian | Remove a patient |
+| `GET` | `/api/vitals` | Admin | List all online devices globally |
+| `GET` | `/api/vitals/:deviceId` | Guardian (owner) / Admin | Get latest vitals for a device |
+| `GET` | `/api/emergency` | Guardian (owned) / Admin | List emergencies (`?activeOnly=true` optional) |
+| `POST` | `/api/emergency/:id/resolve` | Guardian (owner) / Admin | Resolve an emergency |
+| `GET` | `/api/messages` | Guardian | List messages (`?patient=...` optional) |
+| `POST` | `/api/messages` | Guardian | Store a message |
+
+## Security Notes
+
+- `JWT_SECRET` is required in production (`NODE_ENV=production`).
+- Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `HSTS` in production).
+- In-memory sliding-window rate limits on `/api/auth`, `/api/vitals`, and `/api/emergency`.
+- Constant-time comparisons (`crypto.timingSafeEqual`) for OTPs and the admin access code.
+- Atomic JSON writes (`tmp` file + rename) prevent torn writes in `data/`.
+- `data/*.json` is gitignored so runtime/test records are never committed.
+
+## Deployment
+
+See [DEPLOY.md](./DEPLOY.md) for Render Blueprint deployment and production configuration.

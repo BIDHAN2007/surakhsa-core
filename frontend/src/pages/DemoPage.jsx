@@ -1,19 +1,24 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { APP_NAME, APP_TAGLINE } from '../config';
 import toast from 'react-hot-toast';
+import { APP_NAME, APP_TAGLINE } from '../config';
 
 const paths = [
-  { label: 'Guardian login (laptop)', path: '/', icon: '💻' },
-  { label: 'Patient sensors (phone)', path: '/patient', icon: '📱' },
-  { label: 'Register guardian', path: '/register', icon: '📝' },
-  { label: 'Admin dispatch', path: '/admin', icon: '🚨' },
+  { label: 'Guardian login (laptop)', path: '/', icon: '\u{1F4BB}' },
+  { label: 'Patient sensors (phone)', path: '/patient', icon: '\u{1F4F1}' },
+  { label: 'Wearable Band Mode (lightweight)', path: '/band', icon: '\u231A' },
+  { label: 'Register guardian', path: '/register', icon: '\u{1F4DD}' },
+  { label: 'Admin dispatch center', path: '/admin', icon: '\u{1F6A8}' },
 ];
 
 function copy(text) {
+  if (!navigator.clipboard) {
+    toast.error('Clipboard unavailable - select and copy manually');
+    return;
+  }
   navigator.clipboard.writeText(text).then(
     () => toast.success('Link copied!'),
-    () => toast.error('Copy failed — select and copy manually')
+    () => toast.error('Copy failed - select and copy manually')
   );
 }
 
@@ -24,9 +29,9 @@ export default function DemoPage() {
   return (
     <div style={styles.page}>
       <div style={styles.card}>
-        <h1 style={styles.title}>⚕️ {APP_NAME}</h1>
+        <h1 style={styles.title}>{'\u2695\uFE0F'} {APP_NAME}</h1>
         <p style={styles.sub}>{APP_TAGLINE}</p>
-        <p style={styles.badge}>Hackathon live demo — share these links with judges</p>
+        <p style={styles.badge}>Live demo hub - share these links across laptop &amp; phone</p>
 
         <div style={styles.links}>
           {paths.map((item) => {
@@ -36,9 +41,9 @@ export default function DemoPage() {
                 <span style={{ fontSize: '1.4rem' }}>{item.icon}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={styles.rowLabel}>{item.label}</p>
-                  <a href={url} style={styles.url} target="_blank" rel="noreferrer">
+                  <Link to={item.path} style={styles.url}>
                     {url}
-                  </a>
+                  </Link>
                 </div>
                 <button type="button" style={styles.copyBtn} onClick={() => copy(url)}>
                   Copy
@@ -49,20 +54,36 @@ export default function DemoPage() {
         </div>
 
         <div style={styles.box}>
-          <p style={{ margin: '0 0 8px', fontWeight: 600, color: '#00d9ff' }}>Quick test (2 devices)</p>
+          <p style={{ margin: '0 0 8px', fontWeight: 600, color: '#00d9ff' }}>
+            Quick test (2 devices)
+          </p>
           <ol style={styles.ol}>
-            <li>Laptop: Guardian login → Register or Email login</li>
-            <li>Dashboard → Add patient → Device ID: <strong>{deviceId}</strong></li>
-            <li>Phone: Patient link → same Device ID → Start sending</li>
-            <li>Laptop → Patients → Track → Live vitals</li>
-            <li>Shake phone to simulate fall → GPS + alert</li>
+            <li>Laptop: Sign in with Email or Phone OTP (demo code shown on screen)</li>
+            <li>
+              Dashboard -&gt; Add Patient -&gt; Device ID: <strong>{deviceId || 'HACK-2026'}</strong>
+            </li>
+            <li>Phone: Open Patient Sensors or Band Mode -&gt; enter same Device ID</li>
+            <li>Enable sensors / start sending -&gt; Laptop Patients -&gt; Track live vitals</li>
+            <li>Shake phone or press SOS -&gt; Emergency alert + GPS coordinates appear</li>
+            <li>Resolve alert from Guardian Dashboard or Admin Dispatch Center</li>
           </ol>
-          <label style={styles.label}>Demo Device ID</label>
-          <input value={deviceId} onChange={(e) => setDeviceId(e.target.value)} style={styles.input} />
+          <label htmlFor="demo-device-id" style={styles.label}>
+            Demo Device ID
+          </label>
+          <input
+            id="demo-device-id"
+            value={deviceId}
+            onChange={(e) => setDeviceId(e.target.value)}
+            style={styles.input}
+          />
         </div>
 
-        <p style={styles.admin}>Admin: login → tap title 3× → code 911</p>
-        <Link to="/" style={styles.back}>← Back to login</Link>
+        <p style={styles.admin}>
+          Admin Dispatch: open <Link to="/admin" style={{ color: '#ff4d6d' }}>/admin</Link> (or tap the login title 3x) and enter the server&apos;s configured <code>ADMIN_ACCESS_CODE</code>.
+        </p>
+        <Link to="/" style={styles.back}>
+          &larr; Back to login
+        </Link>
       </div>
     </div>
   );
@@ -79,7 +100,7 @@ const styles = {
     fontFamily: "'Segoe UI', sans-serif",
   },
   card: {
-    maxWidth: 560,
+    maxWidth: 580,
     width: '100%',
     background: 'rgba(26,32,44,0.95)',
     border: '1px solid rgba(0,217,255,0.25)',
@@ -107,14 +128,14 @@ const styles = {
   row: {
     display: 'flex',
     gap: 12,
-    alignItems: 'flex-start',
+    alignItems: 'center',
     padding: 12,
     background: 'rgba(0,0,0,0.25)',
     borderRadius: 12,
     border: '1px solid rgba(255,255,255,0.08)',
   },
   rowLabel: { margin: 0, fontWeight: 600, color: '#e2e8f0', fontSize: '0.9rem' },
-  url: { color: '#00d9ff', fontSize: '0.78rem', wordBreak: 'break-all' },
+  url: { color: '#00d9ff', fontSize: '0.78rem', wordBreak: 'break-all', textDecoration: 'none' },
   copyBtn: {
     flexShrink: 0,
     padding: '6px 12px',
@@ -132,7 +153,7 @@ const styles = {
     border: '1px solid rgba(0,217,255,0.2)',
     marginBottom: 12,
   },
-  ol: { margin: 0, paddingLeft: 20, color: '#cbd5e0', fontSize: '0.88rem', lineHeight: 1.6 },
+  ol: { margin: 0, paddingLeft: 20, color: '#cbd5e0', fontSize: '0.88rem', lineHeight: 1.65 },
   label: { display: 'block', fontSize: '0.75rem', color: '#718096', marginTop: 12 },
   input: {
     width: '100%',
@@ -144,6 +165,6 @@ const styles = {
     color: 'white',
     boxSizing: 'border-box',
   },
-  admin: { fontSize: '0.8rem', color: '#718096', margin: '12px 0' },
+  admin: { fontSize: '0.82rem', color: '#94a3b8', margin: '12px 0', lineHeight: 1.5 },
   back: { color: '#00d9ff', textDecoration: 'none', fontSize: '0.9rem' },
 };

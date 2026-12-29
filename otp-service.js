@@ -1,27 +1,40 @@
-// OTP Utility Functions
+const crypto = require('crypto');
+
+/** Cryptographically strong 6-digit OTP */
 const generateOTP = () => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return crypto.randomInt(100000, 1000000).toString();
 };
 
+/** Constant-time OTP verification */
 const verifyOTP = (storedOTP, providedOTP) => {
-  return storedOTP === providedOTP;
+  if (typeof storedOTP !== 'string' || typeof providedOTP !== 'string') return false;
+  const a = Buffer.from(storedOTP, 'utf8');
+  const b = Buffer.from(providedOTP, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
 };
 
+/** Optional Twilio SMS sender (only used when credentials are configured) */
 const sendOTP = async (phoneNumber, otp) => {
-  // This will be replaced with actual Twilio integration
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
-  const client = require('twilio')(accountSid, authToken);
+  const fromNumber = process.env.TWILIO_PHONE_NUMBER;
+
+  if (!accountSid || !authToken || !fromNumber) {
+    return false;
+  }
 
   try {
+    const twilio = require('twilio');
+    const client = twilio(accountSid, authToken);
     await client.messages.create({
       body: `Your Surakhsa Core verification code is: ${otp}`,
-      from: process.env.TWILIO_PHONE_NUMBER,
+      from: fromNumber,
       to: phoneNumber,
     });
     return true;
   } catch (error) {
-    console.error('SMS Error:', error);
+    console.error('SMS Error:', error.message);
     return false;
   }
 };

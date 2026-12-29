@@ -1,4 +1,4 @@
-# Deploy on Render: https://render.com — New > Blueprint > connect repo
+# Deploy on Render: https://render.com -- New > Blueprint > connect repo
 services:
   - type: web
     name: surakhsa-core
@@ -16,3 +16,16 @@ services:
         value: "true"
       - key: REACT_APP_DEMO_MODE
         value: "true"
+      # Optional: set a custom admin dispatch code (defaults to 911 when SHOW_DEMO_OTP is true)
+      # - key: ADMIN_ACCESS_CODE
+      #   sync: false
+      # Optional: comma-separated allowed CORS origins if serving frontend separately
+      # - key: CORS_ORIGIN
+      #   sync: false
+      # Optional: Twilio SMS credentials (used only when SHOW_DEMO_OTP=false)
+      # - key: TWILIO_ACCOUNT_SID
+      #   sync: false
+      # - key: TWILIO_AUTH_TOKEN
+      #   sync: false
+      # - key: TWILIO_PHONE_NUMBER
+      #   sync: false

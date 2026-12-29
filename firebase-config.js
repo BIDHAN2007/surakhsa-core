@@ -1,11 +1,11 @@
-/** Legacy module — persistence now uses store.js (JSON files in /data) */
+/** Legacy compatibility stub — persistence now uses store.js (JSON files in /data) */
 const store = require('./store');
 
 const db = {
-  collection: (name) => ({
-    where: (field, op, value) => ({
+  collection: () => ({
+    where: (field, _op, value) => ({
       get: async () => {
-        const results = store.findGuardians({ [field]: op, [field]: value });
+        const results = store.findGuardians({ [field]: value });
         return {
           empty: results.length === 0,
           docs: results.map((doc) => ({ id: doc.id, data: () => doc })),
